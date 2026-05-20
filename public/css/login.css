@@ -1,0 +1,432 @@
+/* ============================================
+   login.css — Rental Mobil
+   Taruh di: public/css/login.css
+   ============================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --blue-dark:   #0f2651;
+    --blue-main:   #1a3c7a;
+    --blue-mid:    #2554a8;
+    --blue-light:  #e8eef8;
+    --orange:      #f5a623;
+    --orange-dark: #c97f0e;
+    --white:       #ffffff;
+    --gray-50:     #f7f8fc;
+    --gray-100:    #eef0f6;
+    --gray-300:    #c8d0e0;
+    --gray-500:    #7a8aaa;
+    --gray-700:    #3a4a6a;
+    --red:         #e03e3e;
+    --radius-sm:   6px;
+    --radius-md:   10px;
+    --radius-lg:   16px;
+}
+
+html, body {
+    height: 100%;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    color: var(--gray-700);
+    background: var(--white);
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---- PANEL KIRI ---- */
+.panel-left {
+    width: 45%;
+    background: var(--blue-main);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 36px 40px;
+    overflow: hidden;
+}
+
+.panel-left__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, #0f2651 0%, #1a3c7a 50%, #2554a8 100%);
+    z-index: 0;
+}
+
+/* Brand / Logo */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.brand__name {
+    font-size: 20px;
+    color: #ffffff;
+    font-weight: 400;
+    letter-spacing: .3px;
+}
+
+.brand__name strong {
+    font-weight: 700;
+    color: var(--orange);
+}
+
+/* Konten tengah panel kiri */
+.panel-left__content {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-top: 20px;
+}
+
+.panel-left__heading {
+    font-size: 36px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+    margin-bottom: 14px;
+}
+
+.panel-left__sub {
+    font-size: 14px;
+    color: rgba(255,255,255,.65);
+    line-height: 1.7;
+    max-width: 320px;
+    margin-bottom: 32px;
+}
+
+/* Fitur list */
+.features {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(255,255,255,.9);
+    font-size: 13.5px;
+}
+
+.feature__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(245,166,35,.2);
+    color: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Dekorasi lingkaran */
+.deco-circle {
+    position: absolute;
+    border-radius: 50%;
+    z-index: 1;
+    opacity: .08;
+    background: #fff;
+}
+
+.deco-circle--1 {
+    width: 340px;
+    height: 340px;
+    bottom: -120px;
+    right: -100px;
+}
+
+.deco-circle--2 {
+    width: 180px;
+    height: 180px;
+    top: -60px;
+    right: 40px;
+}
+
+/* ---- PANEL KANAN ---- */
+.panel-right {
+    flex: 1;
+    background: var(--gray-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+}
+
+/* ---- KARTU LOGIN ---- */
+.login-card {
+    background: var(--white);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius-lg);
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 4px 24px rgba(26,60,122,.07);
+}
+
+.login-card__header {
+    margin-bottom: 28px;
+}
+
+.login-card__title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--blue-main);
+    margin-bottom: 4px;
+}
+
+.login-card__sub {
+    font-size: 13px;
+    color: var(--gray-500);
+}
+
+/* ---- ALERT ---- */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.alert--error {
+    background: #fef0f0;
+    color: var(--red);
+    border: 1px solid #fcd5d5;
+}
+
+.alert--success {
+    background: #edf9f1;
+    color: #1f7a47;
+    border: 1px solid #cdeed9;
+}
+
+/* ---- FORM ---- */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+}
+
+.input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.form-input {
+    width: 100%;
+    padding: 10px 40px 10px 38px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--blue-dark);
+    background: var(--white);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+}
+
+.form-input::placeholder {
+    color: var(--gray-300);
+}
+
+.form-input:focus {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px rgba(37,84,168,.12);
+}
+
+.form-input--error {
+    border-color: var(--red);
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--gray-500);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    transition: color .15s;
+}
+
+.toggle-password:hover { color: var(--blue-main); }
+
+/* ---- REMEMBER ROW ---- */
+.form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--gray-700);
+    user-select: none;
+}
+
+.checkbox-label input[type=checkbox] {
+    display: none;
+}
+
+.checkbox-custom {
+    width: 17px;
+    height: 17px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+}
+
+.checkbox-label input[type=checkbox]:checked + .checkbox-custom {
+    background: var(--blue-main);
+    border-color: var(--blue-main);
+}
+
+.checkbox-label input[type=checkbox]:checked + .checkbox-custom::after {
+    content: '';
+    display: block;
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translateY(-1px);
+}
+
+/* ---- TOMBOL LOGIN ---- */
+.btn-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    background: var(--orange);
+    color: #7a3d00;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    margin-top: 4px;
+}
+
+.btn-login:hover {
+    background: var(--orange-dark);
+    color: #5a2a00;
+}
+
+.btn-login:active {
+    transform: scale(.98);
+}
+
+/* ---- FOOTER CARD ---- */
+.login-card__footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--gray-500);
+}
+
+.link-register {
+    color: var(--blue-main);
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 4px;
+    transition: color .15s;
+}
+
+.link-register:hover { color: var(--blue-mid); text-decoration: underline; }
+
+/* ---- ROLE HINT ---- */
+.role-hint {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--gray-100);
+}
+
+.role-hint__item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+.role-badge {
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+.role-badge--admin {
+    background: #e8eef8;
+    color: var(--blue-main);
+}
+
+.role-badge--penyewa {
+    background: #fff4e0;
+    color: #7a4800;
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+    .panel-left { display: none; }
+    .panel-right { background: var(--white); padding: 24px 16px; }
+    .login-card {
+        box-shadow: none;
+        border: none;
+        padding: 28px 20px;
+    }
+}
