@@ -11,6 +11,10 @@
     <a href="{{ route('penyewa.riwayat') }}" class="menu-item active">
         <i class="fa-solid fa-clock-rotate-left"></i> Riwayat Sewa
     </a>
+    <div class="menu-label" style="margin-top:10px;">Akun</div>
+    <a href="{{ route('profil') }}" class="menu-item">
+        <i class="fa-solid fa-circle-user"></i> Profil Saya
+    </a>
 @endsection
 
 @section('content')

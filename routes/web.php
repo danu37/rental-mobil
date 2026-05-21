@@ -3,10 +3,16 @@
 use App\Http\Controllers\Admin\MobilController;
 use App\Http\Controllers\Admin\PenyewaanController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Penyewa\SewaController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProfilController;
+
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::get('/home', function () {
+    return app(\App\Http\Controllers\HomeController::class)->index();
+})->name('home');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -32,4 +38,13 @@ Route::prefix('penyewa')->middleware('cek.login:penyewa')->group(function () {
     Route::patch('/kembali/{id}/proses', [SewaController::class, 'prosesKembali'])->name('penyewa.kembali.proses');
 });
 
-Route::get('/', fn () => redirect('/login'));
+
+// Letakkan di luar group admin/penyewa, tapi tetap pakai middleware login
+Route::middleware('cek.login')->group(function () {
+    Route::get('/profil',           [ProfilController::class, 'index'])->name('profil');
+    Route::put('/profil/update',    [ProfilController::class, 'updateProfil'])->name('profil.update');
+    Route::put('/profil/password',  [ProfilController::class, 'updatePassword'])->name('profil.password');
+});
+
+
+Route::get('/', fn() => redirect('/home'));

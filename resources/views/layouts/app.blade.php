@@ -131,7 +131,12 @@
         .page-content { padding: 32px; flex: 1; }
 
         /* ── CARDS & STATS ── */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 20px; margin-bottom: 28px; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
         .stat-card {
             background: var(--white);
             border-radius: 16px;
@@ -147,13 +152,23 @@
             display: flex; align-items: center; justify-content: center;
             font-size: 20px; flex-shrink: 0;
         }
-        .stat-icon.gold { background: rgba(245,166,35,.15); color: var(--gold-dark); }
-        .stat-icon.blue { background: rgba(26,50,96,.12); color: var(--navy-light); }
-        .stat-icon.green { background: rgba(56,161,105,.15); color: var(--success); }
-        .stat-icon.red { background: rgba(229,62,62,.12); color: var(--danger); }
+        .stat-icon.gold   { background: rgba(245,166,35,.15);  color: var(--gold-dark); }
+        .stat-icon.blue   { background: rgba(26,50,96,.12);    color: var(--navy-light); }
+        .stat-icon.green  { background: rgba(56,161,105,.15);  color: var(--success); }
+        .stat-icon.red    { background: rgba(229,62,62,.12);   color: var(--danger); }
+        .stat-icon.purple { background: rgba(128,90,213,.12);  color: #6b46c1; }
+
         .stat-label { font-size: 12px; color: var(--gray-500); font-weight: 600; margin-bottom: 4px; }
         .stat-value { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1; }
+        .stat-value.rupiah { font-size: 18px; }
         .stat-sub { font-size: 11px; color: var(--gray-500); margin-top: 4px; }
+        .stat-trend {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 11px; font-weight: 700; margin-top: 5px;
+            padding: 2px 7px; border-radius: 20px;
+        }
+        .trend-up   { background: rgba(56,161,105,.12); color: var(--success); }
+        .trend-down { background: rgba(229,62,62,.1);   color: var(--danger); }
 
         /* ── TABLE ── */
         .card {
@@ -173,7 +188,11 @@
 
         table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
         thead tr { background: var(--gray-50); }
-        th { padding: 13px 20px; text-align: left; font-weight: 700; color: var(--gray-500); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+        th {
+            padding: 13px 20px; text-align: left; font-weight: 700;
+            color: var(--gray-500); font-size: 11.5px;
+            text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+        }
         td { padding: 14px 20px; border-top: 1px solid var(--gray-100); color: var(--navy); vertical-align: middle; }
         tr:hover td { background: var(--gray-50); }
 
@@ -217,7 +236,11 @@
         select.form-control { appearance: none; cursor: pointer; }
 
         /* ── ALERT ── */
-        .alert { padding: 13px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .alert {
+            padding: 13px 18px; border-radius: 10px; font-size: 13.5px;
+            font-weight: 600; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 10px;
+        }
         .alert-success { background: rgba(56,161,105,.12); color: var(--success); border: 1px solid rgba(56,161,105,.25); }
         .alert-danger  { background: rgba(229,62,62,.1);  color: var(--danger);  border: 1px solid rgba(229,62,62,.25); }
 
@@ -274,7 +297,8 @@
     @stack('styles')
 </head>
 <body>
-<!-- SIDEBAR -->
+
+{{-- ═══ SIDEBAR ═══ --}}
 <aside class="sidebar">
     <div class="sidebar-logo">
         <div class="logo-icon"><i class="fa-solid fa-car-side"></i></div>
@@ -291,7 +315,8 @@
                 <div class="user-role">{{ ucfirst(Auth::user()->role ?? '') }}</div>
             </div>
         </div>
-        <form action="{{ route('logout') }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin keluar?')">
+        <form action="{{ route('logout') }}" method="POST" style="display:inline;"
+              onsubmit="return confirm('Yakin ingin keluar?')">
             @csrf
             <button type="submit" class="btn-logout" style="border:none; cursor:pointer;">
                 <i class="fa-solid fa-right-from-bracket"></i> Keluar
@@ -300,23 +325,34 @@
     </div>
 </aside>
 
-<!-- MAIN -->
+{{-- ═══ MAIN ═══ --}}
 <div class="main-wrap">
     <header class="topbar">
         <div class="topbar-title">{!! $__env->yieldContent('page-title', 'Dashboard') !!}</div>
         <div class="topbar-right">
-            <div class="badge-notif"><i class="fa-regular fa-bell"></i><span class="dot"></span></div>
+            <div class="badge-notif">
+                <i class="fa-regular fa-bell"></i>
+                <span class="dot"></span>
+            </div>
         </div>
     </header>
+
     <main class="page-content">
         @if(session('success'))
-            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i>{{ session('success') }}</div>
+            <div class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>{{ session('success') }}
+            </div>
         @endif
         @if(session('error'))
-            <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i>{{ session('error') }}</div>
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-circle-xmark"></i>{{ session('error') }}
+            </div>
         @endif
+
         @yield('content')
     </main>
 </div>
+
 @stack('scripts')
 </body>
+</html>
