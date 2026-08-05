@@ -34,7 +34,7 @@ class ProfilController extends Controller
             $totalTransaksi= 0;
 
             // Aktivitas terbaru untuk penyewa
-            $aktivitas = $this->aktivitasPenyewa($user->id);
+            $aktivitas = $this->aktivitasPenyewa($user->id_user);
         }
 
         return view('admin.profil', compact(
