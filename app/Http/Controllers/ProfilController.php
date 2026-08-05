@@ -28,8 +28,8 @@ class ProfilController extends Controller
             // Aktivitas terbaru untuk admin
             $aktivitas = $this->aktivitasAdmin();
         } else {
-            $totalSewa     = Penyewaan::where('user_id', $user->id)->count();
-            $totalAktif    = Penyewaan::where('user_id', $user->id)->where('status', 'aktif')->count();
+            $totalSewa     = Penyewaan::where('id_user', $user->id_user)->count();
+            $totalAktif    = Penyewaan::where('id_user', $user->id_user)->where('status', 'aktif')->count();
             $totalMobil    = 0;
             $totalTransaksi= 0;
 
@@ -153,7 +153,7 @@ class ProfilController extends Controller
     {
         $list  = [];
         $sewaan = Penyewaan::with('mobil')
-                    ->where('user_id', $userId)
+                    ->where('id_user', $userId)
                     ->latest()->take(6)->get();
 
         foreach ($sewaan as $s) {
