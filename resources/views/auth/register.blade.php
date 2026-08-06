@@ -35,6 +35,11 @@
         .toggle-pw { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--gray-300); }
         .btn-submit { width: 100%; padding: 13px; background: var(--gold); color: var(--navy); font-weight: 800; font-size: 15px; border: none; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .18s; margin-top: 6px; }
         .btn-submit:hover { background: var(--gold-dark); }
+        .register-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; color: var(--gray-500); font-size: 12px; }
+        .register-divider::before, .register-divider::after { content: ''; height: 1px; flex: 1; background: var(--gray-300); }
+        .btn-google-register { width: 100%; padding: 11px; border: 1.5px solid var(--gray-300); border-radius: 12px; background: var(--white); color: var(--navy); font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all .18s; }
+        .btn-google-register:hover { border-color: var(--navy-light); background: #f8faff; }
+        .btn-google-register i { color: #4285f4; font-size: 17px; }
         .to-login { text-align: center; margin-top: 20px; font-size: 13.5px; color: var(--gray-500); }
         .to-login a { color: var(--gold-dark); font-weight: 700; text-decoration: none; }
         .to-login a:hover { text-decoration: underline; }
@@ -103,6 +108,13 @@
             <i class="fa-solid fa-user-plus"></i> Daftar Sekarang
         </button>
     </form>
+
+    <div class="register-divider"><span>atau</span></div>
+
+    <a href="{{ route('auth.google.redirect', ['mode' => 'register']) }}" class="btn-google-register">
+        <i class="fa-brands fa-google"></i>
+        <span>Daftar dengan Google</span>
+    </a>
 
     <div class="to-login">Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a></div>
 </div>

@@ -367,6 +367,46 @@ body {
     transform: scale(.98);
 }
 
+/* ---- GOOGLE LOGIN ---- */
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 14px;
+    color: var(--gray-500);
+    font-size: 12px;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--gray-300);
+}
+
+.btn-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--gray-700);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s, border-color .2s;
+}
+
+.btn-google:hover {
+    background: var(--gray-50);
+    border-color: var(--blue-mid);
+}
+
 /* ---- FOOTER CARD ---- */
 .login-card__footer {
     text-align: center;

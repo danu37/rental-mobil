@@ -8,6 +8,9 @@
     <a href="{{ route('penyewa.dashboard') }}" class="menu-item active">
         <i class="fa-solid fa-car"></i> Cari & Sewa Mobil
     </a>
+    <a href="{{ route('penyewa.booking-saya.index') }}" class="menu-item">
+        <i class="fa-solid fa-calendar-check"></i> Booking Saya
+    </a>
     <a href="{{ route('penyewa.riwayat') }}" class="menu-item">
         <i class="fa-solid fa-clock-rotate-left"></i> Riwayat Sewa
     </a>

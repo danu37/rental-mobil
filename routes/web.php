@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\MobilController;
 use App\Http\Controllers\Admin\PenyewaanController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Penyewa\SewaController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,8 @@ Route::get('/home', function () {
     return app(\App\Http\Controllers\HomeController::class)->index();
 })->name('home');
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])->name('auth.google.redirect');
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.store');
@@ -36,6 +39,10 @@ Route::prefix('penyewa')->middleware('cek.login:penyewa')->group(function () {
     Route::get('/riwayat', [SewaController::class, 'riwayat'])->name('penyewa.riwayat');
     Route::get('/kembali/{id}', [SewaController::class, 'formKembali'])->name('penyewa.kembali');
     Route::patch('/kembali/{id}/proses', [SewaController::class, 'prosesKembali'])->name('penyewa.kembali.proses');
+    Route::get('/booking', [BookingController::class, 'index'])->name('penyewa.booking-saya.index');
+    Route::get('/booking/{booking}', [BookingController::class, 'show'])->name('penyewa.booking-saya.show');
+    Route::post('/booking/{booking}/batalkan', [BookingController::class, 'batalkan'])->name('penyewa.booking-saya.batalkan');
+    Route::post('/booking/{booking}/bayar', [BookingController::class, 'bayar'])->name('penyewa.booking-saya.bayar');
 });
 
 
