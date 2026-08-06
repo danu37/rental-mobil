@@ -14,13 +14,13 @@ class CekLogin
      *
      * Usage di route: middleware('cek.login:admin') atau middleware('cek.login:penyewa')
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, string $role = ''): Response
     {
         // Belum login → redirect ke halaman login
-        if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu.');
+        if (! Auth::check()) {
+            return redirect()->guest(route('login'))->with('error', 'Silakan masuk terlebih dahulu.');
         }
 
         // Sudah login tapi role tidak sesuai → tolak akses

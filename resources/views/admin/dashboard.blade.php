@@ -73,6 +73,9 @@
     <a href="{{ route('admin.mobil') }}" class="menu-item">
         <i class="fa-solid fa-car"></i> Kelola Mobil
     </a>
+    <a href="{{ route('admin.booking') }}" class="menu-item">
+        <i class="fa-solid fa-calendar-check"></i> Data Booking
+    </a>
     <a href="{{ route('admin.penyewaan') }}" class="menu-item">
         <i class="fa-solid fa-clipboard-list"></i> Data Penyewaan
     </a>

@@ -91,7 +91,7 @@
             <div class="input-wrap">
                 <i class="fa-solid fa-lock"></i>
                 <input type="password" name="password" id="pw1" class="form-control"
-                       placeholder="Minimal 6 karakter" required>
+                       placeholder="Minimal 8 karakter" required>
                 <span class="toggle-pw" onclick="togglePw('pw1',this)"><i class="fa-regular fa-eye"></i></span>
             </div>
         </div>

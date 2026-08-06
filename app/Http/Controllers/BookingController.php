@@ -2,12 +2,34 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBookingRequest;
+use App\Http\Requests\UploadBookingPaymentRequest;
 use App\Models\Booking;
+use App\Services\BookingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class BookingController extends Controller
 {
+    /**
+     * Buat booking baru sekaligus reservasi stok mobil.
+     */
+    public function store(StoreBookingRequest $request, BookingService $bookingService)
+    {
+        $validated = $request->validated();
+
+        try {
+            $booking = $bookingService->create(auth()->id(), $validated);
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            return back()->withInput()->with('error', 'Booking gagal dibuat. Silakan coba lagi.');
+        }
+
+        return redirect()->route('penyewa.booking-saya.show', $booking)
+            ->with('success', 'Booking berhasil dibuat. Silakan upload bukti pembayaran.');
+    }
+
     /**
      * Tampilkan daftar booking milik user yang sedang login.
      */
@@ -38,15 +60,17 @@ class BookingController extends Controller
     /**
      * Batalkan booking (hanya bisa selama masih pending / dikonfirmasi).
      */
-    public function batalkan(Booking $booking)
+    public function batalkan(Booking $booking, BookingService $bookingService)
     {
         $this->authorizeOwner($booking);
 
-        if (! in_array($booking->status, ['pending', 'dikonfirmasi'])) {
-            return back()->with('error', 'Booking ini sudah tidak bisa dibatalkan.');
+        try {
+            $bookingService->cancel($booking);
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Booking gagal dibatalkan. Silakan coba lagi.');
         }
-
-        $booking->update(['status' => 'dibatalkan']);
 
         return back()->with('success', 'Booking berhasil dibatalkan.');
     }
@@ -54,26 +78,36 @@ class BookingController extends Controller
     /**
      * Upload bukti pembayaran.
      */
-    public function bayar(Request $request, Booking $booking)
+    public function bayar(UploadBookingPaymentRequest $request, Booking $booking)
     {
         $this->authorizeOwner($booking);
 
-        if (! in_array($booking->status, ['pending', 'dikonfirmasi'])) {
+        if (! in_array($booking->status, ['pending', 'dikonfirmasi'], true)) {
             return back()->with('error', 'Booking ini tidak bisa dibayar.');
         }
 
-        $request->validate([
-            'bukti_bayar' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
-        ]);
-
-        // Hapus bukti lama kalau ada, supaya file tidak menumpuk
-        if ($booking->bukti_bayar) {
-            Storage::disk('public')->delete($booking->bukti_bayar);
+        $file = $request->file('bukti_bayar');
+        if (! $file || ! $file->isValid() || ! $file->getRealPath()) {
+            return back()->withInput()->withErrors([
+                'bukti_bayar' => 'File bukti pembayaran tidak dapat dibaca. Silakan pilih file lain.',
+            ]);
         }
 
-        $path = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
+        $path = $file->store('bukti-bayar', 'local');
+        if (! $path) {
+            return back()->withInput()->withErrors([
+                'bukti_bayar' => 'Bukti pembayaran gagal disimpan. Silakan coba lagi.',
+            ]);
+        }
+
+        $oldPath = $booking->bukti_bayar;
 
         $booking->update(['bukti_bayar' => $path]);
+
+        if ($oldPath) {
+            Storage::disk('local')->delete($oldPath);
+            Storage::disk('public')->delete($oldPath);
+        }
 
         return back()->with('success', 'Bukti pembayaran berhasil dikirim, menunggu verifikasi admin.');
     }

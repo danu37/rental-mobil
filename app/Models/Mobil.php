@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Mobil extends Model
 {
-    protected $table      = 'mobil';
+    protected $table = 'mobil';
+
     protected $primaryKey = 'id_mobil';
 
     protected $fillable = [
@@ -23,6 +24,11 @@ class Mobil extends Model
         return $this->hasMany(Penyewaan::class, 'id_mobil', 'id_mobil');
     }
 
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class, 'mobil_id', 'id_mobil');
+    }
+
     // Accessor: ambil status dari MySQL FUNCTION status_mobil()
     public function getStatusAttribute(): string
     {
@@ -32,6 +38,6 @@ class Mobil extends Model
     // Helper: format harga ke Rupiah
     public function getHargaFormatAttribute(): string
     {
-        return 'Rp ' . number_format($this->harga_sewa, 0, ',', '.');
+        return 'Rp '.number_format($this->harga_sewa, 0, ',', '.');
     }
 }

@@ -21,6 +21,9 @@
 @endsection
 
 @section('content')
+@if($errors->any())
+    <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i>{{ $errors->first() }}</div>
+@endif
 <div class="page-header">
     <div>
         <div class="page-header-title">Pilih Mobil yang Tersedia</div>
@@ -53,12 +56,12 @@
                 <div class="car-meta-item"><i class="fa-solid fa-boxes-stacked"></i> {{ $mobil->jumlah }} unit</div>
             </div>
             <div class="car-price">Rp {{ number_format($mobil->harga_sewa, 0, ',', '.') }} <span>/ hari</span></div>
-            <button
+                <button
                 onclick='openSewa({{ $mobil->id_mobil }}, @json($mobil->nama_mobil), {{ $mobil->harga_sewa }}, {{ $mobil->jumlah }})'
                 class="btn btn-primary"
                 style="margin-top:14px;width:100%;justify-content:center;"
             >
-                <i class="fa-solid fa-key"></i> Sewa Sekarang
+                <i class="fa-solid fa-calendar-check"></i> Booking Sekarang
             </button>
         </div>
     </div>
@@ -69,9 +72,9 @@
 <div class="modal-overlay" id="modalSewa">
     <div class="modal">
         <div class="modal-header">
-            <div class="modal-title">Form Penyewaan</div>
+        <div class="modal-title">Form Booking</div>
         </div>
-        <form action="{{ route('penyewa.sewa') }}" method="POST">
+        <form action="{{ route('penyewa.booking.store') }}" method="POST">
             @csrf
             <input type="hidden" name="mobil_id" id="modalMobilId">
             <div class="modal-body">
@@ -84,12 +87,12 @@
                 </div>
                 <div class="form-group" style="margin-bottom:16px;">
                     <label>Tanggal Mulai Sewa</label>
-                    <input type="date" name="tanggal_sewa" id="tglMulai" class="form-control" required
-                           min="{{ date('Y-m-d') }}" onchange="hitungTotal()">
+                    <input type="date" name="tanggal_mulai" id="tglMulai" class="form-control" required
+                           min="{{ date('Y-m-d') }}" onchange="setTanggalKembaliMin();hitungTotal()">
                 </div>
                 <div class="form-group" style="margin-bottom:16px;">
                     <label>Tanggal Kembali</label>
-                    <input type="date" name="tanggal_kembali" id="tglKembali" class="form-control" required
+                    <input type="date" name="tanggal_selesai" id="tglKembali" class="form-control" required
                            min="{{ date('Y-m-d') }}" onchange="hitungTotal()">
                 </div>
                 <div id="ringkasan" style="display:none;background:var(--gray-50);border-radius:12px;padding:14px 16px;border:1px solid var(--gray-100);">
@@ -100,7 +103,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeSewa()" class="btn btn-outline">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Konfirmasi Sewa</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Ajukan Booking</button>
             </div>
         </form>
     </div>
@@ -118,6 +121,9 @@ function openSewa(id, nama, harga, stok) {
     document.getElementById('modalMobilNama').textContent = nama;
     document.getElementById('modalMobilHarga').textContent = 'Rp ' + harga.toLocaleString('id') + ' / hari';
     document.getElementById('jumlahSewa').value = 1;
+    document.getElementById('tglMulai').value = '';
+    document.getElementById('tglKembali').value = '';
+    document.getElementById('tglKembali').min = '{{ date('Y-m-d') }}';
     document.getElementById('jumlahSewa').max = stok;
     document.getElementById('infoStok').textContent = 'Stok tersedia: ' + stok + ' unit';
     document.getElementById('modalSewa').classList.add('open');
@@ -127,15 +133,17 @@ function closeSewa() {
     document.getElementById('modalSewa').classList.remove('open');
 }
 function hitungTotal() {
-    const mulai = new Date(document.getElementById('tglMulai').value);
-    const kembali = new Date(document.getElementById('tglKembali').value);
+    const mulaiValue = document.getElementById('tglMulai').value;
+    const kembaliValue = document.getElementById('tglKembali').value;
+    const mulai = new Date(mulaiValue + 'T00:00:00');
+    const kembali = new Date(kembaliValue + 'T00:00:00');
     const qtyInput = document.getElementById('jumlahSewa');
     let qty = parseInt(qtyInput.value || '1', 10);
     if (!Number.isFinite(qty) || qty < 1) qty = 1;
     if (qty > stokTersedia) qty = stokTersedia;
     qtyInput.value = qty;
 
-    if (!mulai || !kembali || kembali <= mulai) {
+    if (!mulaiValue || !kembaliValue || Number.isNaN(mulai.getTime()) || Number.isNaN(kembali.getTime()) || kembali <= mulai) {
         document.getElementById('ringkasan').style.display = 'none';
         return;
     }
@@ -144,6 +152,12 @@ function hitungTotal() {
     document.getElementById('ringkasan').style.display = 'block';
     document.getElementById('totalHarga').textContent = 'Rp ' + total.toLocaleString('id');
     document.getElementById('totalHari').textContent = qty + ' unit x ' + hari + ' hari x Rp ' + hargaPerHari.toLocaleString('id');
+}
+function setTanggalKembaliMin() {
+    const mulai = document.getElementById('tglMulai').value;
+    const kembali = document.getElementById('tglKembali');
+    kembali.min = mulai || '{{ date('Y-m-d') }}';
+    if (kembali.value && kembali.value <= mulai) kembali.value = '';
 }
 document.getElementById('modalSewa').addEventListener('click', function(e) {
     if (e.target === this) closeSewa();

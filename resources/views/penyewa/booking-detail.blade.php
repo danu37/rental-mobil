@@ -43,6 +43,9 @@
 @endpush
 
 @section('content')
+@if($errors->any())
+    <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i>{{ $errors->first() }}</div>
+@endif
 @php
     $statusLabels = [
         'pending' => 'Menunggu Konfirmasi',
@@ -80,7 +83,8 @@
         <div class="booking-detail__rows">
             <div class="booking-detail__row"><span>Tanggal mulai</span><strong>{{ $booking->tanggal_mulai->format('d M Y') }}</strong></div>
             <div class="booking-detail__row"><span>Tanggal selesai</span><strong>{{ $booking->tanggal_selesai->format('d M Y') }}</strong></div>
-            <div class="booking-detail__row"><span>Durasi</span><strong>{{ $booking->tanggal_mulai->diffInDays($booking->tanggal_selesai) + 1 }} hari</strong></div>
+            <div class="booking-detail__row"><span>Durasi</span><strong>{{ $booking->tanggal_mulai->diffInDays($booking->tanggal_selesai) }} hari</strong></div>
+            <div class="booking-detail__row"><span>Jumlah unit</span><strong>{{ $booking->jumlah_sewa }} unit</strong></div>
             <div class="booking-detail__row"><span>Total harga</span><strong>Rp {{ number_format($booking->total_harga, 0, ',', '.') }}</strong></div>
         </div>
 
@@ -101,6 +105,10 @@
                     @csrf
                     <button type="submit" class="btn btn-danger"><i class="fa-solid fa-xmark"></i> Batalkan Booking</button>
                 </form>
+            </div>
+        @elseif($booking->status === 'berlangsung' && $booking->penyewaan)
+            <div class="booking-detail__actions">
+                <a href="{{ route('penyewa.kembali', $booking->penyewaan->id_sewa) }}" class="btn btn-primary"><i class="fa-solid fa-rotate-left"></i> Kembalikan Mobil</a>
             </div>
         @endif
     </div>

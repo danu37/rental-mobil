@@ -3,8 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 return new class extends Migration
 {
@@ -19,25 +17,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Seed: akun default admin & penyewa
-        DB::table('user')->insert([
-            [
-                'nama'       => 'Administrator',
-                'username'   => 'admin',
-                'password'   => Hash::make('admin123'),
-                'role'       => 'admin',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'nama'       => 'Budi Santoso',
-                'username'   => 'budi',
-                'password'   => Hash::make('budi123'),
-                'role'       => 'penyewa',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
     }
 
     public function down(): void

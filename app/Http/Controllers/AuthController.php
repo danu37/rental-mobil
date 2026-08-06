@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\User;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -19,6 +20,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectByRole(Auth::user()->role);
         }
+
         return view('auth.login');
     }
 
@@ -27,14 +29,14 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        $request->validate([
-            'username' => 'required|string',
+        $validated = $request->validate([
+            'username' => 'required|string|max:50',
             'password' => 'required|string',
         ]);
 
-        $user = User::where('username', $request->username)->first();
+        $user = User::where('username', trim($validated['username']))->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($validated['password'], $user->password)) {
             return back()
                 ->withInput($request->only('username'))
                 ->with('error', 'Username atau password tidak sesuai.');
@@ -55,7 +57,7 @@ class AuthController extends Controller
         $clientId = config('services.google.client_id');
         $redirectUri = config('services.google.redirect');
 
-        if (!$clientId || !config('services.google.client_secret') || !$redirectUri) {
+        if (! $clientId || ! config('services.google.client_secret') || ! $redirectUri) {
             return $this->googleErrorRedirect($mode, 'Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, dan GOOGLE_REDIRECT_URI di file .env.');
         }
 
@@ -88,11 +90,11 @@ class AuthController extends Controller
         }
 
         $expectedState = $request->session()->pull('google_oauth_state');
-        if (!$expectedState || !$request->filled('state') || !hash_equals($expectedState, $request->string('state')->toString())) {
+        if (! $expectedState || ! $request->filled('state') || ! hash_equals($expectedState, $request->string('state')->toString())) {
             return $this->googleErrorRedirect($mode, 'Sesi login Google tidak valid. Silakan coba lagi.');
         }
 
-        if (!$request->filled('code')) {
+        if (! $request->filled('code')) {
             return $this->googleErrorRedirect($mode, 'Kode login Google tidak ditemukan.');
         }
 
@@ -108,7 +110,7 @@ class AuthController extends Controller
                     'grant_type' => 'authorization_code',
                 ]);
 
-            if ($tokenResponse->failed() || !$tokenResponse->json('access_token')) {
+            if ($tokenResponse->failed() || ! $tokenResponse->json('access_token')) {
                 throw new \RuntimeException('Token Google tidak valid.');
             }
 
@@ -125,14 +127,14 @@ class AuthController extends Controller
             $googleId = $profile['sub'] ?? null;
             $email = $profile['email'] ?? null;
 
-            if (!$googleId || !$email || ($profile['email_verified'] ?? false) !== true) {
+            if (! $googleId || ! $email || ($profile['email_verified'] ?? false) !== true) {
                 throw new \RuntimeException('Email Google belum terverifikasi atau tidak tersedia.');
             }
 
             $user = User::where('google_id', $googleId)->first();
             $userByEmail = User::where('email', $email)->first();
 
-            if (!$user && $userByEmail?->google_id && $userByEmail->google_id !== $googleId) {
+            if (! $user && $userByEmail?->google_id && $userByEmail->google_id !== $googleId) {
                 return $this->googleErrorRedirect($mode, 'Email tersebut sudah terhubung ke akun Google lain.');
             }
 
@@ -142,7 +144,7 @@ class AuthController extends Controller
 
             $user ??= $userByEmail;
 
-            if (!$user) {
+            if (! $user) {
                 $user = User::create([
                     'nama' => Str::limit($profile['name'] ?? Str::before($email, '@'), 100, ''),
                     'username' => $this->uniqueUsernameFromEmail($email),
@@ -198,17 +200,17 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
-        $request->validate([
-            'nama'     => 'required|string|max:100',
+        $validated = $request->validate([
+            'nama' => 'required|string|max:100',
             'username' => 'required|string|max:50|unique:user,username',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
         ]);
 
         User::create([
-            'nama'     => $request->nama,
-            'username' => $request->username,
-            'password' => Hash::make($request->password),
-            'role'     => 'penyewa',
+            'nama' => trim($validated['nama']),
+            'username' => trim($validated['username']),
+            'password' => Hash::make($validated['password']),
+            'role' => 'penyewa',
         ]);
 
         return redirect()->route('login')->with('success', 'Akun berhasil dibuat. Silakan masuk!');
@@ -240,9 +242,9 @@ class AuthController extends Controller
     private function redirectByRole(string $role)
     {
         return match ($role) {
-            'admin'   => redirect()->route('admin.dashboard'),
+            'admin' => redirect()->route('admin.dashboard'),
             'penyewa' => redirect()->route('penyewa.dashboard'),
-            default   => redirect()->route('login'),
+            default => redirect()->route('login'),
         };
     }
 }

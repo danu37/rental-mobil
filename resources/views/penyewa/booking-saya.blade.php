@@ -63,6 +63,9 @@
 @endpush
 
 @section('content')
+@if($errors->any())
+    <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i>{{ $errors->first() }}</div>
+@endif
 @php
     $statusMap = [
         'pending' => ['label' => 'Menunggu Konfirmasi', 'class' => 'pending'],
@@ -109,7 +112,8 @@
                 <div class="booking-card__meta">
                     <span>Mulai: <strong>{{ $booking->tanggal_mulai->format('d M Y') }}</strong></span>
                     <span>Selesai: <strong>{{ $booking->tanggal_selesai->format('d M Y') }}</strong></span>
-                    <span>Durasi: <strong>{{ $booking->tanggal_mulai->diffInDays($booking->tanggal_selesai) + 1 }} hari</strong></span>
+                    <span>Durasi: <strong>{{ $booking->tanggal_mulai->diffInDays($booking->tanggal_selesai) }} hari</strong></span>
+                    <span>Unit: <strong>{{ $booking->jumlah_sewa }}</strong></span>
                 </div>
                 <p class="booking-card__price">Rp {{ number_format($booking->total_harga, 0, ',', '.') }}</p>
                 <div class="booking-card__actions">

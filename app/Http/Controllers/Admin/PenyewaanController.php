@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePenyewaanRequest;
 use App\Models\Mobil;
 use App\Models\Penyewaan;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PenyewaanController extends Controller
@@ -25,21 +25,13 @@ class PenyewaanController extends Controller
         return view('admin.penyewaan', compact('penyewaan', 'penyewas', 'mobils'));
     }
 
-    public function store(Request $request)
+    public function store(StorePenyewaanRequest $request)
     {
-        $request->validate([
-            'id_user' => 'required|exists:user,id_user',
-            'id_mobil' => 'required|exists:mobil,id_mobil',
-            'jumlah_sewa' => 'required|integer|min:1',
-            'tanggal_sewa' => 'required|date|after_or_equal:today',
-            'tanggal_kembali_rencana' => 'required|date|after:tanggal_sewa',
-        ]);
-
         $penyewa = User::where('id_user', $request->id_user)
             ->where('role', 'penyewa')
             ->first();
 
-        if (!$penyewa) {
+        if (! $penyewa) {
             return back()->withInput()->with('error', 'User yang dipilih bukan penyewa.');
         }
 

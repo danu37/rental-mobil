@@ -3,23 +3,26 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MobilRequest;
+use App\Models\Booking;
 use App\Models\Mobil;
 use App\Models\Penyewaan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class MobilController extends Controller
 {
     public function dashboard()
     {
         // ── Stat Cards ──────────────────────────────────────────
-        $totalMobil   = Mobil::sum('jumlah');
-        $totalDisewa  = Penyewaan::where('status', 'aktif')->count();
+        $totalMobil = Mobil::sum('jumlah');
+        $totalDisewa = Penyewaan::where('status', 'aktif')->count();
         $totalSelesai = Penyewaan::where('status', 'selesai')
             ->whereMonth('updated_at', now()->month)
             ->count();
-        $totalDenda   = Penyewaan::where('denda', '>', 0)->count();
+        $totalDenda = Penyewaan::where('denda', '>', 0)->count();
 
         // Jumlah unit dalam kondisi Perawatan (untuk donut chart)
         $mobilKondisiPerawatan = Mobil::where('kondisi', 'Perawatan')->sum('jumlah');
@@ -31,11 +34,12 @@ class MobilController extends Controller
             ->whereYear('updated_at', now()->year)
             ->get()
             ->sum(function ($p) {
-                $harga  = optional($p->mobil)->harga_sewa ?? 0;
+                $harga = optional($p->mobil)->harga_sewa ?? 0;
                 $durasi = ($p->tanggal_sewa && $p->tanggal_kembali_rencana)
                     ? Carbon::parse($p->tanggal_sewa)->diffInDays($p->tanggal_kembali_rencana)
                     : 0;
                 $jumlah = $p->jumlah_sewa ?? 1;
+
                 return ($harga * $durasi * $jumlah) + ($p->denda ?? 0);
             });
 
@@ -45,11 +49,12 @@ class MobilController extends Controller
             ->whereYear('updated_at', now()->subMonth()->year)
             ->get()
             ->sum(function ($p) {
-                $harga  = optional($p->mobil)->harga_sewa ?? 0;
+                $harga = optional($p->mobil)->harga_sewa ?? 0;
                 $durasi = ($p->tanggal_sewa && $p->tanggal_kembali_rencana)
                     ? Carbon::parse($p->tanggal_sewa)->diffInDays($p->tanggal_kembali_rencana)
                     : 0;
                 $jumlah = $p->jumlah_sewa ?? 1;
+
                 return ($harga * $durasi * $jumlah) + ($p->denda ?? 0);
             });
 
@@ -68,17 +73,18 @@ class MobilController extends Controller
                 ->get();
 
             $pendapatan = $sewaBulan->sum(function ($p) {
-                $harga  = optional($p->mobil)->harga_sewa ?? 0;
+                $harga = optional($p->mobil)->harga_sewa ?? 0;
                 $durasi = ($p->tanggal_sewa && $p->tanggal_kembali_rencana)
                     ? Carbon::parse($p->tanggal_sewa)->diffInDays($p->tanggal_kembali_rencana)
                     : 0;
                 $jumlah = $p->jumlah_sewa ?? 1;
+
                 return ($harga * $durasi * $jumlah) + ($p->denda ?? 0);
             });
 
             $chartBulanan->push([
-                'label'       => $tgl->translatedFormat('M'),  // Jan, Feb, dst
-                'pendapatan'  => $pendapatan,
+                'label' => $tgl->translatedFormat('M'),  // Jan, Feb, dst
+                'pendapatan' => $pendapatan,
                 'jumlah_sewa' => $sewaBulan->count(),
             ]);
         }
@@ -94,17 +100,18 @@ class MobilController extends Controller
             ->map(function ($p) {
                 $tipe = $p->status;
                 $keterangan = match ($p->status) {
-                    'selesai'   => 'mengembalikan kendaraan',
+                    'selesai' => 'mengembalikan kendaraan',
                     'terlambat' => 'melewati batas waktu pengembalian',
-                    'aktif'     => 'memulai penyewaan baru',
-                    default     => 'membuat transaksi',
+                    'aktif' => 'memulai penyewaan baru',
+                    default => 'membuat transaksi',
                 };
+
                 return [
-                    'tipe'       => $tipe,
-                    'penyewa'    => $p->user->username ?? 'Unknown',
-                    'mobil'      => $p->mobil->nama_mobil ?? '-',
+                    'tipe' => $tipe,
+                    'penyewa' => $p->user->username ?? 'Unknown',
+                    'mobil' => $p->mobil->nama_mobil ?? '-',
                     'keterangan' => $keterangan,
-                    'waktu'      => $p->updated_at->diffForHumans(),
+                    'waktu' => $p->updated_at->diffForHumans(),
                 ];
             });
 
@@ -127,6 +134,7 @@ class MobilController extends Controller
     public function index()
     {
         $mobils = Mobil::latest()->get();
+
         return view('admin.mobil.index', compact('mobils'));
     }
 
@@ -135,18 +143,13 @@ class MobilController extends Controller
         return view('admin.mobil.form');
     }
 
-    public function store(Request $request)
+    public function store(MobilRequest $request)
     {
-        $validated = $request->validate([
-            'nama_mobil' => 'required|string|max:100',
-            'jumlah'     => 'required|integer|min:0',
-            'kondisi'    => 'required|in:Baik,Rusak,Perawatan',
-            'harga_sewa' => 'required|numeric|min:0',
-            'foto'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        $validated = $this->validatedMobil($request);
+        $photo = $this->storePhoto($request);
 
-        if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('mobil', 'public');
+        if ($photo) {
+            $validated['foto'] = $photo;
         }
 
         Mobil::create($validated);
@@ -154,50 +157,87 @@ class MobilController extends Controller
         return redirect()->route('admin.mobil')->with('success', 'Mobil berhasil ditambahkan.');
     }
 
-    public function edit($id)
+    public function edit(Mobil $mobil)
     {
-        $mobil = Mobil::findOrFail($id);
         return view('admin.mobil.form', compact('mobil'));
     }
 
-    public function update(Request $request, $id)
+    public function update(MobilRequest $request, Mobil $mobil)
     {
-        $mobil = Mobil::findOrFail($id);
+        $validated = $this->validatedMobil($request);
+        $oldPhoto = $mobil->foto;
+        $newPhoto = $this->storePhoto($request);
 
-        $validated = $request->validate([
-            'nama_mobil' => 'required|string|max:100',
-            'jumlah'     => 'required|integer|min:0',
-            'kondisi'    => 'required|in:Baik,Rusak,Perawatan',
-            'harga_sewa' => 'required|numeric|min:0',
-            'foto'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
-
-        if ($request->hasFile('foto')) {
-            if ($mobil->foto) Storage::disk('public')->delete($mobil->foto);
-            $validated['foto'] = $request->file('foto')->store('mobil', 'public');
+        if ($newPhoto) {
+            $validated['foto'] = $newPhoto;
         }
 
         $mobil->update($validated);
 
-        return redirect()->route('admin.mobil')->with('success', 'Data mobil berhasil diperbarui.');
-    }
-
-    public function destroy($id)
-    {
-        $mobil = Mobil::findOrFail($id);
-
-        $masihDipakai = Penyewaan::where('id_mobil', $mobil->id_mobil)
-            ->where('status', 'aktif')->exists();
-
-        if ($masihDipakai) {
-            return redirect()->route('admin.mobil')
-                ->with('error', 'Mobil masih dipakai dalam transaksi aktif dan tidak bisa dihapus.');
+        if ($newPhoto && $oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
         }
 
-        if ($mobil->foto) Storage::disk('public')->delete($mobil->foto);
+        return redirect()->route('admin.mobil')
+            ->with('success', 'Data mobil berhasil diperbarui.');
+    }
 
+    public function destroy(Mobil $mobil)
+    {
+        $masihDipakai = Penyewaan::where('id_mobil', $mobil->id_mobil)
+            ->whereIn('status', ['aktif', 'terlambat'])
+            ->exists();
+
+        $masihDibooking = Booking::where('mobil_id', $mobil->id_mobil)
+            ->whereIn('status', ['pending', 'dikonfirmasi', 'berlangsung'])
+            ->exists();
+
+        if ($masihDipakai || $masihDibooking) {
+            return redirect()->route('admin.mobil')
+                ->with('error', 'Mobil masih digunakan dalam transaksi aktif atau booking berjalan.');
+        }
+
+        $photo = $mobil->foto;
         $mobil->delete();
 
+        if ($photo) {
+            Storage::disk('public')->delete($photo);
+        }
+
         return redirect()->route('admin.mobil')->with('success', 'Mobil berhasil dihapus.');
+    }
+
+    private function validatedMobil(MobilRequest $request): array
+    {
+        return $request->validate([
+            'nama_mobil' => ['required', 'string', 'max:100'],
+            'jumlah' => ['required', 'integer', 'min:0'],
+            'kondisi' => ['required', 'in:Baik,Rusak,Perawatan'],
+            'harga_sewa' => ['required', 'numeric', 'min:0'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+    }
+
+    private function storePhoto(Request $request): ?string
+    {
+        $file = $request->file('foto');
+        if (! $file) {
+            return null;
+        }
+
+        if (! $file->isValid() || ! $file->getRealPath()) {
+            throw ValidationException::withMessages([
+                'foto' => 'File foto tidak dapat dibaca. Silakan pilih foto lain.',
+            ]);
+        }
+
+        $path = $file->store('mobil', 'public');
+        if (! $path) {
+            throw ValidationException::withMessages([
+                'foto' => 'Foto gagal disimpan. Silakan coba lagi.',
+            ]);
+        }
+
+        return $path;
     }
 }

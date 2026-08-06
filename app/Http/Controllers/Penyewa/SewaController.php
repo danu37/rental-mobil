@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Penyewa;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReturnPenyewaanRequest;
+use App\Models\Booking;
 use App\Models\Mobil;
 use App\Models\Penyewaan;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,47 +21,6 @@ class SewaController extends Controller
             ->get();
 
         return view('penyewa.dashboard', compact('mobils'));
-    }
-
-    public function sewa(Request $request)
-    {
-        $request->validate([
-            'mobil_id' => 'required|exists:mobil,id_mobil',
-            'jumlah_sewa' => 'required|integer|min:1',
-            'tanggal_sewa' => 'required|date|after_or_equal:today',
-            'tanggal_kembali' => 'required|date|after:tanggal_sewa',
-        ]);
-
-        try {
-            DB::transaction(function () use ($request) {
-                $mobil = Mobil::where('id_mobil', $request->mobil_id)->lockForUpdate()->firstOrFail();
-                $jumlahSewa = (int) $request->jumlah_sewa;
-
-                if ($mobil->jumlah < $jumlahSewa) {
-                    throw new \RuntimeException('Stok mobil tidak mencukupi untuk jumlah yang dipinjam.');
-                }
-
-                $mobil->decrement('jumlah', $jumlahSewa);
-
-                Penyewaan::create([
-                    'id_user' => Auth::id(),
-                    'id_mobil' => $mobil->id_mobil,
-                    'jumlah_sewa' => $jumlahSewa,
-                    'jumlah_kembali' => 0,
-                    'tanggal_sewa' => $request->tanggal_sewa,
-                    'tanggal_kembali_rencana' => $request->tanggal_kembali,
-                    'status' => 'aktif',
-                    'denda' => 0,
-                ]);
-            });
-        } catch (\RuntimeException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
-        } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Terjadi kesalahan saat memproses penyewaan.');
-        }
-
-        return redirect()->route('penyewa.riwayat')
-            ->with('success', 'Penyewaan berhasil! Selamat berkendara.');
     }
 
     public function riwayat()
@@ -114,13 +74,8 @@ class SewaController extends Controller
         ));
     }
 
-    public function prosesKembali(Request $request, $id)
+    public function prosesKembali(ReturnPenyewaanRequest $request, $id)
     {
-        $request->validate([
-            'tanggal_kembali_aktual' => 'required|date',
-            'jumlah_kembali' => 'required|integer|min:1',
-        ]);
-
         try {
             DB::transaction(function () use ($request, $id) {
                 $penyewaan = Penyewaan::where('id_sewa', $id)
@@ -168,6 +123,10 @@ class SewaController extends Controller
                     'status' => $statusBaru,
                     'tanggal_kembali_aktual' => $tanggalAktualSimpan,
                 ]);
+
+                if ($penyewaan->booking_id && $sisaSesudah === 0) {
+                    Booking::whereKey($penyewaan->booking_id)->update(['status' => 'selesai']);
+                }
             });
         } catch (\RuntimeException $e) {
             return back()->withInput()->with('error', $e->getMessage());

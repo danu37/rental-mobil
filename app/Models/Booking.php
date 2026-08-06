@@ -13,6 +13,7 @@ class Booking extends Model
     protected $fillable = [
         'user_id',
         'mobil_id',
+        'jumlah_sewa',
         'kode_booking',
         'tanggal_mulai',
         'tanggal_selesai',
@@ -22,9 +23,10 @@ class Booking extends Model
     ];
 
     protected $casts = [
-        'tanggal_mulai'   => 'date',
+        'tanggal_mulai' => 'date',
         'tanggal_selesai' => 'date',
-        'total_harga'     => 'decimal:2',
+        'total_harga' => 'decimal:2',
+        'jumlah_sewa' => 'integer',
     ];
 
     protected static function booted(): void
@@ -48,5 +50,10 @@ class Booking extends Model
     public function mobil()
     {
         return $this->belongsTo(Mobil::class, 'mobil_id', 'id_mobil');
+    }
+
+    public function penyewaan()
+    {
+        return $this->hasOne(Penyewaan::class, 'booking_id', 'id');
     }
 }

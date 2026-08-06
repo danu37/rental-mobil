@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    protected $table      = 'user';
+    use HasFactory;
+
+    protected $table = 'user';
+
     protected $primaryKey = 'id_user';
 
     protected $fillable = [
@@ -25,5 +29,10 @@ class User extends Authenticatable
     public function penyewaan()
     {
         return $this->hasMany(Penyewaan::class, 'id_user', 'id_user');
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class, 'user_id', 'id_user');
     }
 }
