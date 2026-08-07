@@ -210,6 +210,7 @@
         .btn-danger { background: rgba(229,62,62,.1); color: var(--danger); border: 1.5px solid rgba(229,62,62,.2); }
         .btn-danger:hover { background: var(--danger); color: var(--white); }
         .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+            .btn-xs { padding: 0.5px 18px; font-size: 12px; border-radius: 10px; gap: 5px; }
 
         /* ── BADGE STATUS ── */
         .badge {
